@@ -30,3 +30,11 @@ jobs:
           done
           echo "::error title=Keepalive::La base respondió $code"
           exit 1
+      - name: Enviar notificaciones por correo
+        # Requiere el secreto CRON_SECRET (igual al de Netlify). Sin él, se omite.
+        env:
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
+          SITE_URL: https://grc-plataforma.netlify.app
+        run: |
+          if [ -z "$CRON_SECRET" ]; then echo "CRON_SECRET no configurado: se omite el envío"; exit 0; fi
+          curl -s -f -X POST "$SITE_URL/api/cron/notificaciones" -H "Authorization: Bearer $CRON_SECRET" --max-time 60 || echo "::warning::No se pudo enviar el correo de notificaciones"

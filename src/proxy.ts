@@ -1,7 +1,8 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 
-const PUBLIC_PATHS = ["/login", "/recuperar", "/auth/"];
+// /api/cron/ se protege con su propio secreto (CRON_SECRET).
+const PUBLIC_PATHS = ["/login", "/recuperar", "/auth/", "/api/cron/"];
 
 /** Refresca la sesión en cada solicitud y envía al ingreso si no hay usuario. */
 export async function proxy(request: NextRequest) {

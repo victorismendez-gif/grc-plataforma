@@ -1,9 +1,12 @@
 import { requireContext } from "@/lib/auth";
+import { createClient } from "@/lib/supabase/server";
 import NavLinks, { type NavItem } from "@/components/nav-links";
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
   const ctx = await requireContext();
   const org = ctx.organization;
+  const supabase = await createClient();
+  const { count: unread } = await supabase.from("notifications").select("id", { count: "exact", head: true }).is("read_at", null);
 
   const items: NavItem[] = [{ href: "/", label: "Inicio" }];
   if (ctx.can("assets.read")) items.push({ href: "/activos", label: "Activos" }, { href: "/procesos", label: "Procesos" }, { href: "/estructura", label: "Estructura" });
@@ -17,9 +20,11 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   if (ctx.can("audits.read")) items.push({ href: "/auditorias", label: "Auditorías" });
   if (ctx.can("findings.read")) items.push({ href: "/hallazgos", label: "Hallazgos" });
   if (ctx.can("plans.read")) items.push({ href: "/plan", label: "Plan de trabajo" });
+  if (ctx.can("reports.read")) items.push({ href: "/reportes", label: "Reportes" });
   if (ctx.can("users.manage")) items.push({ href: "/admin/usuarios", label: "Usuarios" });
   if (ctx.can("roles.manage")) items.push({ href: "/admin/roles", label: "Roles y permisos" });
   if (ctx.can("audit_log.read")) items.push({ href: "/admin/trazabilidad", label: "Trazabilidad" });
+  if (ctx.can("notifications.configure")) items.push({ href: "/admin/notificaciones", label: "Notificaciones" });
   if (ctx.can("org.manage")) items.push({ href: "/admin/organizacion", label: "Organización" });
 
   const initials = org.name
@@ -43,6 +48,9 @@ export default async function AppLayout({ children }: { children: React.ReactNod
           </div>
         </div>
         <div className="userbox">
+          <a href="/notificaciones" className="bell" title="Notificaciones" aria-label={`Notificaciones${unread ? `: ${unread} sin leer` : ""}`}>
+            <span aria-hidden="true">🔔</span>{unread ? <b>{unread > 99 ? "99+" : unread}</b> : null}
+          </a>
           <a href="/cuenta/clave">{ctx.fullName}</a>
           <form action="/auth/salir" method="post">
             <button type="submit" className="ghost">Salir</button>
