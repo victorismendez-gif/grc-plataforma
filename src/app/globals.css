@@ -136,3 +136,18 @@ pre.diff { white-space: pre-wrap; word-break: break-word; margin: 0; font-family
 fieldset.checks { border: 1px solid var(--line, #ddd); border-radius: 8px; padding: 8px 12px; display: flex; flex-wrap: wrap; gap: 4px 18px; }
 fieldset.checks legend { font-weight: 600; padding: 0 4px; }
 .kpi.warn b { color: var(--warn, #b7791f); }
+
+/* Impresión (informes a PDF desde el navegador) */
+.print-only { display: none; }
+@media print {
+  @page { size: A4; margin: 16mm 14mm; }
+  body { background: #fff; color: #000; font-size: 11pt; }
+  header, nav, .no-print, .topbar, .sidebar { display: none !important; }
+  .wrap { padding: 0 !important; max-width: none !important; gap: 8pt !important; }
+  .print-only { display: block; }
+  .panel { border: none !important; box-shadow: none !important; padding: 0 !important; break-inside: auto; }
+  .report table { font-size: 9.5pt; }
+  .report h2 { break-after: avoid; margin-top: 14pt; }
+  .report tr { break-inside: avoid; }
+  a { color: inherit; text-decoration: none; }
+}
