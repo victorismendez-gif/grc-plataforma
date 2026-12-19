@@ -135,7 +135,7 @@ export function mapTpRows(raw: Record<string, unknown>[], headerLine = 1): { row
   const errors: string[] = [];
   const rows: TpImportRow[] = [];
   if (!raw.length) return { rows, errors: ["El archivo no tiene filas."] };
-  const cols = detectTpColumns(Object.keys(raw[0]));
+  const cols = detectTpColumns([...new Set(raw.flatMap((r) => Object.keys(r)))]);
   if (!Object.values(cols).includes("name")) return { rows, errors: ["Falta la columna «Tercero» (nombre)."] };
   raw.forEach((r, i) => {
     const line = headerLine + 1 + i;
