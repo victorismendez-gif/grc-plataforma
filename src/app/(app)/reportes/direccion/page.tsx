@@ -7,6 +7,7 @@ import { AUDIT_STATUS, FINDING_STATUS, FINDING_TYPE } from "@/lib/auditing";
 import { pct, type Summary } from "@/lib/dashboard";
 import { TP_RISK } from "@/lib/third-party";
 import PrintButton from "@/components/print-button";
+import type { ContinuitySummary } from "@/lib/continuity";
 
 export const metadata: Metadata = { title: "Revisión por la dirección" };
 
@@ -48,6 +49,8 @@ export default async function ManagementReviewPage({ searchParams }: { searchPar
       ? supabase.from("third_parties").select("code, name, criticality, risk_level, compliance, next_review_on").eq("status", "activo").in("risk_level", ["alto", "critico"]).order("name")
       : empty,
   ]);
+  const { data: csData } = can("continuity.read") ? await supabase.rpc("continuity_summary") : { data: null };
+  const cont = csData as ContinuitySummary | null;
   const sum = (s ?? {}) as Summary;
   const prev = (prevRes.data ?? []) as unknown as { title: string; status: string; due_on: string | null; progress: number }[];
   const findings = (findingsRes.data ?? []) as { code: string; title: string; finding_type: string; status: string; source: string; detected_on: string; due_on: string | null; effective: boolean | null }[];
@@ -180,6 +183,24 @@ export default async function ManagementReviewPage({ searchParams }: { searchPar
               <tbody>{tps.map((t) => <tr key={t.code}><td className="small">{t.name}</td><td className="small">{label(TP_RISK, t.risk_level)}</td><td className="small">{t.compliance ?? "—"} %</td><td className="small">{t.next_review_on ?? "—"}</td></tr>)}</tbody>
             </table>
           )}
+        </section>
+      )}
+
+      {cont && (
+        <section className="panel">
+          <h2>{h("Continuidad del negocio")}</h2>
+          <table>
+            <tbody>
+              <tr><th style={{ width: 320 }}>Análisis de impacto (BIA)</th><td>{cont.bia ? `${cont.bia.codigo} · ${cont.bia.estado}${cont.bia.aprobado ? ` el ${cont.bia.aprobado.slice(0, 10)}` : ""}${cont.bia.revision_vencida ? " · revisión vencida" : ""}` : "No se ha realizado"}</td></tr>
+              <tr><th>Procesos analizados / validados</th><td>{cont.procesos_bia} / {cont.procesos_validados}</td></tr>
+              <tr><th>Procesos críticos (nivel 1 y 2) sin plan aprobado</th><td>{cont.criticos_sin_plan} de {cont.criticos}</td></tr>
+              <tr><th>Brechas en dependencias</th><td>{cont.brechas_dependencias}</td></tr>
+              <tr><th>Planes aprobados / revisión vencida</th><td>{cont.planes_aprobados} de {cont.planes} / {cont.planes_revision_vencida}</td></tr>
+              <tr><th>Pruebas del año ejecutadas</th><td>{cont.pruebas_ejecutadas_anio} de {cont.pruebas_anio}{cont.pruebas_atrasadas ? ` (${cont.pruebas_atrasadas} atrasadas)` : ""}</td></tr>
+              <tr><th>Pruebas fallidas o con RTO incumplido (12 meses)</th><td>{cont.pruebas_fallidas_12m} / {cont.rto_incumplido_12m}</td></tr>
+              <tr><th>Planes aprobados sin prueba en 12 meses</th><td>{cont.planes_sin_prueba_12m}</td></tr>
+            </tbody>
+          </table>
         </section>
       )}
 

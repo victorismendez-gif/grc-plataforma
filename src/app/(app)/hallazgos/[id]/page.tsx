@@ -28,7 +28,7 @@ export default async function FindingPage({ params, searchParams }: Props) {
   if (!/^[0-9a-f-]{36}$/.test(id)) notFound();
   const supabase = await createClient();
   const { data: f } = await supabase.from("findings")
-    .select("*, audit:audits(id, code, title), process:processes(id, name), requirement:requirements(clause, title)").eq("id", id).maybeSingle();
+    .select("*, audit:audits(id, code, title), exercise:continuity_exercises(id, code), process:processes(id, name), requirement:requirements(clause, title)").eq("id", id).maybeSingle();
   if (!f) notFound();
   const [{ data: actionsData }, people] = await Promise.all([
     ctx.can("plans.read")
@@ -46,6 +46,7 @@ export default async function FindingPage({ params, searchParams }: Props) {
   const ish = (c: string) => analysis.find((x) => x.label === c)?.text ?? "";
   const owner = (f.owner_id ? person.get(f.owner_id) : f.owner_text) || null;
   const audit = f.audit as { id: string; code: string; title: string } | null;
+  const exercise = f.exercise as { id: string; code: string } | null;
   const process = f.process as { id: string; name: string } | null;
   const req = f.requirement as { clause: string; title: string } | null;
   const isOwner = f.owner_id === ctx.userId;
@@ -60,6 +61,7 @@ export default async function FindingPage({ params, searchParams }: Props) {
           <span className={`tag ${findingTone(f.finding_type)}`}>{label(FINDING_TYPE, f.finding_type)}</span>{" "}
           <span className={`tag ${findingStatusTone(f.status)}`}>{label(FINDING_STATUS, f.status)}</span>{" "}
           {label(FINDING_SOURCE, f.source)}{audit && <> · <Link href={`/auditorias/${audit.id}`}>{audit.code}</Link></>}
+          {exercise && <> · <Link href={`/continuidad/pruebas/${exercise.id}`}>{exercise.code}</Link></>}
           {" "}· detectado el {f.detected_on}
           {process && <> · <Link href={`/procesos/${process.id}`}>{process.name}</Link></>}
           {owner && <> · Responsable: {owner}</>}

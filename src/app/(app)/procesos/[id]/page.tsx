@@ -6,6 +6,7 @@ import { createClient } from "@/lib/supabase/server";
 import { getPeople } from "@/lib/lookups";
 import { ASSET_CRITICALITY, DOC_TYPES, label, level5Tone, PROCESS_TYPES, PROCESS_TYPOLOGY } from "@/lib/labels";
 import Flash from "@/components/flash";
+import { BIA_STATUS, hoursLabel, PLAN_STATUS, PLAN_TYPE_SHORT, statusTone, TIER, tierTone } from "@/lib/continuity";
 import Zone from "@/components/zone-tag";
 import ProcessForm, { type ProcessValues } from "../process-form";
 import { toggleProcess } from "../actions";
@@ -43,6 +44,15 @@ export default async function ProcessPage({ params, searchParams }: Props) {
       : Promise.resolve({ data: null }),
     supabase.from("assets").select("id, code, name", { count: "exact" }).eq("process_id", id).order("code").limit(20),
   ]);
+  const contRes = ctx.can("continuity.read")
+    ? await Promise.all([
+        supabase.from("bia_processes").select("id, tier, mtpd_hours, rto_hours, rpo_hours, max_impact, status, analysis:bia_analyses!inner(code, status)")
+          .eq("process_id", id).neq("analysis.status", "obsoleto").order("created_at", { ascending: false }).limit(1),
+        supabase.from("continuity_plan_processes").select("plan:continuity_plans(id, code, title, plan_type, status)").eq("process_id", id),
+      ])
+    : null;
+  const bia = (contRes?.[0].data?.[0] ?? null) as unknown as { id: string; tier: number | null; mtpd_hours: number | null; rto_hours: number | null; rpo_hours: number | null; max_impact: number | null; status: string; analysis: { code: string; status: string } } | null;
+  const contPlans = ((contRes?.[1].data ?? []) as unknown as { plan: { id: string; code: string; title: string; plan_type: string; status: string } | null }[]).map((x) => x.plan).filter((x): x is { id: string; code: string; title: string; plan_type: string; status: string } => Boolean(x));
   const procs = (all ?? []) as { id: string; code: string | null; name: string; typology: string; parent_id: string | null; active: boolean }[];
   const byId = new Map(procs.map((x) => [x.id, x]));
 
@@ -107,6 +117,25 @@ export default async function ProcessPage({ params, searchParams }: Props) {
         <div className="kpi"><b>{causes.length}</b><small>causas de riesgo</small></div>
         <div className="kpi"><b>{assetsCount ?? 0}</b><small>activos</small></div>
       </div>
+
+      {contRes && (
+        <section className="panel">
+          <h2>Continuidad</h2>
+          {bia ? (
+            <p className="small">
+              <Link href={`/continuidad/bia/proceso/${bia.id}`}>BIA {bia.analysis.code}</Link> ({label(BIA_STATUS, bia.analysis.status).toLowerCase()}):{" "}
+              {bia.tier ? <span className={`tag ${tierTone(bia.tier)}`}>{label(TIER, bia.tier)}</span> : <span className="tag warn">sin diligenciar</span>}{" "}
+              MTPD {hoursLabel(bia.mtpd_hours)} · RTO {hoursLabel(bia.rto_hours)} · RPO {hoursLabel(bia.rpo_hours)}
+              {bia.max_impact ? ` · impacto máximo ${bia.max_impact}` : ""}
+            </p>
+          ) : <p className="small muted">Este proceso no está en el BIA.</p>}
+          {contPlans.length > 0 ? (
+            <p className="small">Planes: {contPlans.map((x) => (
+              <span key={x.id} style={{ marginRight: 8 }}><Link href={`/continuidad/planes/${x.id}`}>{x.code}</Link> {label(PLAN_TYPE_SHORT, x.plan_type)} <span className={`tag ${statusTone(x.status)}`}>{label(PLAN_STATUS, x.status)}</span></span>
+            ))}</p>
+          ) : bia?.tier && bia.tier <= 2 ? <p className="small"><span className="tag crit">Proceso crítico sin plan de continuidad</span></p> : null}
+        </section>
+      )}
 
       {children.length > 0 && (
         <section className="panel">

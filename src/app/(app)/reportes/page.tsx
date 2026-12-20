@@ -35,7 +35,7 @@ export default async function ReportsPage() {
           </section>
         ))}
       </div>
-      <p className="small muted">Otros reportes en Excel: <a href="/riesgos/exportar">registro de riesgos</a> · <a href="/terceros/exportar">terceros</a> · <a href="/hallazgos/exportar">hallazgos</a> · informe de cada auditoría desde su ficha.</p>
+      <p className="small muted">Otros reportes en Excel: <a href="/riesgos/exportar">registro de riesgos</a> · <a href="/terceros/exportar">terceros</a> · <a href="/hallazgos/exportar">hallazgos</a> · informe de cada auditoría desde su ficha · BIA en PDF y Excel, y cada plan de continuidad imprimible, desde <a href="/continuidad">Continuidad</a>.</p>
     </>
   );
 }

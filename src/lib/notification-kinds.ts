@@ -9,5 +9,6 @@ export const NOTIFICATION_KINDS = {
   tercero: "Evaluaciones de terceros próximas o vencidas",
   contrato: "Contratos de terceros por vencer o vencidos",
   auditoria: "Auditorías próximas (equipo auditor)",
+  continuidad: "Continuidad: BIA por diligenciar o revisar, revisión de planes y pruebas próximas",
 } as const;
 export type NotificationKind = keyof typeof NOTIFICATION_KINDS;

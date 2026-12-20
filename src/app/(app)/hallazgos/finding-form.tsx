@@ -13,7 +13,7 @@ export default async function FindingForm({ finding }: { finding?: FindingValues
   const [people, processes] = await Promise.all([getPeople(), getProcesses()]);
   const owner = finding?.owner_id ? people.find((p) => p.id === finding.owner_id)?.label ?? "" : finding?.owner_text ?? "";
   const process = finding?.process_id ? processes.find((p) => p.id === finding.process_id)?.label ?? "" : "";
-  const sources = Object.fromEntries(Object.entries(FINDING_SOURCE).filter(([k]) => k !== "auditoria"));
+  const sources = Object.fromEntries(Object.entries(FINDING_SOURCE).filter(([k]) => k !== "auditoria" && k !== "continuidad"));
   return (
     <form action={saveFinding} className="stack">
       {finding && <input type="hidden" name="id" value={finding.id} />}

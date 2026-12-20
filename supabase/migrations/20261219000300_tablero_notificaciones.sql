@@ -219,7 +219,7 @@ create table public.notification_settings (
   kinds            text[] not null default array['accion', 'hallazgo', 'verificacion', 'documento', 'politica',
                                                   'revision_documento', 'tercero', 'contrato', 'auditoria'],
   updated_at       timestamptz not null default now(),
-  check (kinds <@ array['accion', 'hallazgo', 'verificacion', 'documento', 'politica',
+  constraint notification_settings_kinds_check check (kinds <@ array['accion', 'hallazgo', 'verificacion', 'documento', 'politica',
                         'revision_documento', 'tercero', 'contrato', 'auditoria'])
 );
 
@@ -257,6 +257,19 @@ as $$
    where p.organization_id = p_org and p.active and rp.permission_code = p_code
 $$;
 revoke execute on function app.users_with_permission(uuid, text) from public, anon;
+
+-- Gancho para avisos de otros módulos: inserta en la tabla temporal _nt
+create or replace function app.notifications_extra(p_org uuid, p_kinds text[], p_soon date)
+returns void
+language plpgsql
+security definer
+set search_path = ''
+as $$
+begin
+  return;
+end;
+$$;
+revoke execute on function app.notifications_extra(uuid, text[], date) from public, anon;
 
 -- Genera las notificaciones de una organización (idempotente por dedupe_key)
 create or replace function app.notifications_generate(p_org uuid)
@@ -395,6 +408,9 @@ begin
       join public.audit_team m on m.audit_id = a.id and m.profile_id is not null
      where a.organization_id = p_org and a.status = 'planificada' and a.planned_start between current_date and v_soon;
   end if;
+
+  -- Avisos de otros módulos (se amplía en migraciones posteriores)
+  perform app.notifications_extra(p_org, s.kinds, v_soon);
 
   insert into public.notifications (organization_id, user_id, kind, title, body, link, dedupe_key, email_status)
   select distinct on (x.user_id, x.dedupe_key) p_org, x.user_id, x.kind, x.title, x.body, x.link, x.dedupe_key, v_mail

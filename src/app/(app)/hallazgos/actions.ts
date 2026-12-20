@@ -31,7 +31,7 @@ export async function saveFinding(formData: FormData) {
     owner_text: owner.text,
     due_on: optDate(formData, "due_on"),
     ...(id ? {} : {
-      source: oneOf(formData, "source", keysOf(FINDING_SOURCE).filter((s) => s !== "auditoria"), "otro"),
+      source: oneOf(formData, "source", keysOf(FINDING_SOURCE).filter((s) => s !== "auditoria" && s !== "continuidad"), "otro"),
       detected_on: optDate(formData, "detected_on") ?? undefined,
     }),
   };

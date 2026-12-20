@@ -5,6 +5,7 @@ import { getMethodology } from "@/lib/risk-data";
 import { label, PLAN_ORIGIN } from "@/lib/labels";
 import { complianceTone, daysLeft, pct, pendingCount, type Pending, type Summary } from "@/lib/dashboard";
 import HeatMap from "@/components/heat-map";
+import type { ContinuitySummary } from "@/lib/continuity";
 
 function Kpi({ href, value, text, tone }: { href?: string; value: string | number; text: string; tone?: string }) {
   const body = <><b>{value}</b><small>{text}</small></>;
@@ -22,13 +23,15 @@ function Due({ date }: { date: string | null }) {
 export default async function HomePage() {
   const ctx = await requireContext();
   const supabase = await createClient();
-  const [{ data: s }, { data: p }, risks] = await Promise.all([
+  const [{ data: s }, { data: p }, risks, { data: cs }] = await Promise.all([
     supabase.rpc("dashboard_summary"),
     supabase.rpc("my_pending"),
     ctx.can("risks.read")
       ? Promise.all([getMethodology(), supabase.from("risk_entries").select("residual_probability, residual_impact").eq("active", true).limit(5000)])
       : Promise.resolve(null),
+    ctx.can("continuity.read") ? supabase.rpc("continuity_summary") : Promise.resolve({ data: null }),
   ]);
+  const cont = cs as ContinuitySummary | null;
   const sum = (s ?? {}) as Summary;
   const mine = (p ?? {}) as Pending;
   const total = pendingCount(mine);
@@ -161,6 +164,25 @@ export default async function HomePage() {
             </section>
           )}
         </div>
+      )}
+
+      {cont && (
+        <section className="panel">
+          <h2>Continuidad del negocio</h2>
+          <div className="kpis">
+            {cont.bia
+              ? <Kpi href={`/continuidad/bia/${cont.bia.id}`} value={`${cont.procesos_validados}/${cont.procesos_bia}`}
+                  text={`procesos del BIA validados (${cont.bia.codigo}${cont.bia.estado === "aprobado" ? ", vigente" : ", en borrador"})`}
+                  tone={cont.bia.estado !== "aprobado" || cont.bia.revision_vencida ? "warn" : undefined} />
+              : <Kpi href="/continuidad/bia" value="—" text="sin BIA: define los procesos críticos" tone="warn" />}
+            <Kpi href="/continuidad" value={cont.criticos_sin_plan} text={`de ${cont.criticos} procesos críticos sin plan aprobado`} tone={cont.criticos_sin_plan ? "warn" : undefined} />
+            <Kpi href="/continuidad/planes" value={`${cont.planes_aprobados}/${cont.planes}`} text="planes de continuidad aprobados" tone={cont.planes_revision_vencida ? "warn" : undefined} />
+            <Kpi href="/continuidad/pruebas" value={`${cont.pruebas_ejecutadas_anio}/${cont.pruebas_anio}`} text="pruebas ejecutadas este año" tone={cont.pruebas_atrasadas ? "warn" : undefined} />
+            <Kpi href="/continuidad/planes" value={cont.planes_sin_prueba_12m} text="planes sin probar en 12 meses" tone={cont.planes_sin_prueba_12m ? "warn" : undefined} />
+            {cont.brechas_dependencias > 0 && <Kpi href="/continuidad" value={cont.brechas_dependencias} text="brechas en dependencias del BIA" tone="warn" />}
+            {(cont.pruebas_fallidas_12m + cont.rto_incumplido_12m) > 0 && <Kpi href="/continuidad/pruebas" value={cont.pruebas_fallidas_12m + cont.rto_incumplido_12m} text="pruebas fallidas o con RTO incumplido" tone="warn" />}
+          </div>
+        </section>
       )}
 
       {ctx.can("reports.read") && (

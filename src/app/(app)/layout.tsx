@@ -16,6 +16,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   if (ctx.can("documents.read")) items.push({ href: "/documentos", label: "Documentos" }, { href: "/politicas", label: "Políticas" });
   if (ctx.can("risks.read")) items.push({ href: "/riesgos", label: "Riesgos" });
   if (ctx.can("third_parties.read")) items.push({ href: "/terceros", label: "Terceros" });
+  if (ctx.can("continuity.read")) items.push({ href: "/continuidad", label: "Continuidad" });
   if (ctx.can("gap.read")) items.push({ href: "/gap", label: "Diagnóstico GAP" });
   if (ctx.can("audits.read")) items.push({ href: "/auditorias", label: "Auditorías" });
   if (ctx.can("findings.read")) items.push({ href: "/hallazgos", label: "Hallazgos" });

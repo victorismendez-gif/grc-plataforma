@@ -36,6 +36,7 @@ export const FINDING_SOURCE = {
   autoevaluacion: "Autoevaluación",
   queja: "Queja o reclamo",
   tercero: "Tercero",
+  continuidad: "Prueba de continuidad",
   otro: "Otro",
 } as const;
 export const FINDING_STATUS = {

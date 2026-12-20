@@ -35,6 +35,9 @@ export const PERMISSIONS = [
   "reports.read",
   "reports.export",
   "notifications.configure",
+  "continuity.read",
+  "continuity.write",
+  "continuity.approve",
 ] as const;
 
 export type Permission = (typeof PERMISSIONS)[number];
