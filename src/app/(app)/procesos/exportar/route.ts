@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { getSessionState } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { getPeople } from "@/lib/lookups";
-import { ASSET_CRITICALITY, label, PROCESS_TYPES, PROCESS_TYPOLOGY } from "@/lib/labels";
+import { ASSET_CRITICALITY, label, PROCESS_TYPE_HELP, PROCESS_TYPES, PROCESS_TYPOLOGY } from "@/lib/labels";
 import { buildXlsx, STYLE, type Cell } from "@/lib/xlsx-writer";
 
 type P = {
@@ -54,6 +54,13 @@ export async function GET() {
     "4. La criticidad alimenta el análisis de impacto (BIA): «Agregar procesos de criticidad 4 y 5».",
     "5. Solo aparecen los procesos activos que tienen código.",
   ].forEach((t) => line(t));
+  line("");
+  line("Clasificación en el mapa de procesos", STYLE.subheader);
+  (Object.keys(PROCESS_TYPES) as (keyof typeof PROCESS_TYPES)[]).forEach((k) => {
+    const h = PROCESS_TYPE_HELP[k];
+    line(`${PROCESS_TYPES[k]}: ${h.text} Pregunta guía: ${h.question} Ejemplos: ${h.examples}`);
+  });
+  line("La clasificación no reemplaza la criticidad: un proceso de apoyo, como tecnología, puede tener criticidad 5 si los misionales dependen de él.");
   const bytes = buildXlsx({
     sheets: [
       {

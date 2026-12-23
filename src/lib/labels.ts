@@ -2,6 +2,29 @@
 
 export const UNIT_TYPES = { sede: "Sede", sucursal: "Sucursal", tienda: "Tienda", area: "Área", otra: "Otra" } as const;
 export const PROCESS_TYPES = { estrategico: "Estratégico", misional: "Misional", apoyo: "Apoyo", evaluacion: "Evaluación" } as const;
+/** Qué significa cada clasificación del mapa de procesos (ayuda en pantalla y en el Excel). */
+export const PROCESS_TYPE_HELP: Record<keyof typeof PROCESS_TYPES, { text: string; examples: string; question: string }> = {
+  estrategico: {
+    text: "Fijan el rumbo de la organización: definen misión, objetivos, políticas y asignación de recursos, y orientan a los demás procesos. Los lidera la alta dirección.",
+    examples: "Planeación estratégica, gestión del sistema integrado de gestión, gestión de riesgos corporativos, comunicaciones corporativas, revisión por la dirección.",
+    question: "¿Fija la dirección o las reglas para toda la organización?",
+  },
+  misional: {
+    text: "Procesos de realización u operativos: generan directamente el producto o servicio que se entrega al cliente o usuario. Son la razón de ser de la organización; si se detienen, el cliente lo nota de inmediato.",
+    examples: "Ventas a través de agencias, prestación del servicio, gestión comercial, atención y servicio al cliente, operación de la red.",
+    question: "¿Su resultado lo recibe directamente el cliente?",
+  },
+  apoyo: {
+    text: "Proveen los recursos y servicios internos que necesitan los procesos misionales y estratégicos. No entregan valor directo al cliente, pero sin ellos la operación no se sostiene.",
+    examples: "Gestión humana, tecnología de la información, compras y abastecimiento, gestión financiera y contable, jurídica, gestión documental, infraestructura y mantenimiento.",
+    question: "¿Su cliente es interno y provee recursos o servicios?",
+  },
+  evaluacion: {
+    text: "Procesos de seguimiento, medición y mejora: verifican que los demás procesos cumplan lo planeado y sean eficaces, y promueven la mejora continua.",
+    examples: "Auditoría interna, control interno, medición de indicadores, gestión de acciones correctivas y de mejora, seguimiento al cumplimiento normativo.",
+    question: "¿Su función es vigilar, medir o mejorar a los demás?",
+  },
+};
 /** Lugar del proceso en la jerarquía del listado maestro. */
 export const PROCESS_TYPOLOGY = { macroproceso: "Macroproceso", proceso: "Proceso", subproceso: "Subproceso" } as const;
 export const ASSET_STATUS = {

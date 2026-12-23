@@ -1,5 +1,5 @@
 import { getPeople, getUnits } from "@/lib/lookups";
-import { ASSET_CRITICALITY, PROCESS_TYPES, PROCESS_TYPOLOGY } from "@/lib/labels";
+import { ASSET_CRITICALITY, PROCESS_TYPE_HELP, PROCESS_TYPES, PROCESS_TYPOLOGY } from "@/lib/labels";
 import { EnumField, TextArea, TextField } from "@/components/fields";
 import ComboField from "@/components/combo-field";
 import { saveProcess } from "./actions";
@@ -47,6 +47,20 @@ export default async function ProcessForm({
         <EnumField name="criticality" label="Criticidad" map={ASSET_CRITICALITY} value={process?.criticality} empty="Sin calificar" />
         <EnumField name="process_type" label="Clasificación en el mapa de procesos" map={PROCESS_TYPES} value={process?.process_type} empty="Sin clasificar" />
       </div>
+      <details className="small">
+        <summary>¿Cómo clasificar el proceso en el mapa de procesos?</summary>
+        <dl style={{ margin: "8px 0 0" }}>
+          {(Object.keys(PROCESS_TYPES) as (keyof typeof PROCESS_TYPES)[]).map((k) => (
+            <div key={k} style={{ marginBottom: 8 }}>
+              <dt><b>{PROCESS_TYPES[k]}</b> <span className="muted">· {PROCESS_TYPE_HELP[k].question}</span></dt>
+              <dd style={{ margin: "2px 0 0 0" }}>{PROCESS_TYPE_HELP[k].text} <span className="muted">Ejemplos: {PROCESS_TYPE_HELP[k].examples}</span></dd>
+            </div>
+          ))}
+        </dl>
+        <p className="muted" style={{ margin: 0 }}>
+          La clasificación no reemplaza la criticidad: un proceso de apoyo, como tecnología, puede tener criticidad 5 si los misionales dependen de él.
+        </p>
+      </details>
       <div className="row">
         <ComboField name="owner" label="Responsable del proceso" options={people} value={ownerValue} placeholder="Elige o escribe un nombre" />
         <TextField name="lead_area" label="Área líder" value={process?.lead_area} maxLength={160} />
