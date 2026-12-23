@@ -40,3 +40,23 @@ describe("listado maestro de procesos", () => {
     expect(parseDate("")).toBeUndefined();
   });
 });
+
+import { parseClassification, parseCriticality, mapMasterRows as mapRows2 } from "@/lib/process-master";
+
+describe("maestro: criticidad y clasificación", () => {
+  it("lee la criticidad por número o nombre", () => {
+    expect([parseCriticality(4), parseCriticality("4 - Alta"), parseCriticality("Muy alta"), parseCriticality(""), parseCriticality("7")]).toEqual(["4", "4", "5", undefined, null]);
+  });
+  it("lee la clasificación con o sin tildes", () => {
+    expect([parseClassification("Estratégico"), parseClassification("Procesos misionales"), parseClassification("De apoyo"), parseClassification("Evaluación"), parseClassification(""), parseClassification("Otro")])
+      .toEqual(["estrategico", "misional", "apoyo", "evaluacion", undefined, null]);
+  });
+  it("las agrega a la fila y reporta las inválidas", () => {
+    const r = mapRows2([
+      { "Código": "MCPR-01", "Nombre": "Ventas", "Tipología": "Macroproceso", "Criticidad": "5 - Muy alta", "Clasificación": "Misional" },
+      { "Código": "PROC-02", "Nombre": "Pagos", "Tipología": "Proceso", "Criticidad": "Altísima", "Clasificación": "" },
+    ]);
+    expect(r.rows[0]).toMatchObject({ code: "MCPR-01", criticality: "5", classification: "misional" });
+    expect(r.errors[0]).toMatch(/Fila 3: la criticidad de PROC-02/);
+  });
+});

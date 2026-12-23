@@ -84,6 +84,8 @@ export type MasterImportResult = {
   documentos_existentes?: number;
   sin_padre?: number;
   omitidos?: number;
+  con_criticidad?: number;
+  con_clasificacion?: number;
 };
 
 /** Carga el listado maestro: vista previa (apply=false) o aplicar. */
@@ -108,6 +110,8 @@ export async function importMaster(raw: Record<string, unknown>[], apply: boolea
     procesos_nuevos: Number(r.procesos_nuevos ?? 0),
     procesos_existentes: Number(r.procesos_existentes ?? 0),
     documentos_nuevos: Number(r.documentos_nuevos ?? 0),
+    con_criticidad: Number(r.con_criticidad ?? 0),
+    con_clasificacion: Number(r.con_clasificacion ?? 0),
     documentos_existentes: Number(r.documentos_existentes ?? 0),
     sin_padre: Number(r.sin_padre ?? 0),
     omitidos: mapped.skipped,

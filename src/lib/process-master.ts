@@ -2,7 +2,7 @@
 // deja solo lo vigente y una fila por código (la versión más alta).
 import { normalize } from "@/lib/text";
 
-export type MasterField = "code" | "version" | "name" | "typology" | "parent" | "owner" | "area" | "status" | "valid_from";
+export type MasterField = "code" | "version" | "name" | "typology" | "parent" | "owner" | "area" | "status" | "valid_from" | "criticality" | "classification";
 
 const EXACT: Record<MasterField, string[]> = {
   code: ["codigo", "code", "codigodocumento", "codigodeldocumento"],
@@ -14,6 +14,8 @@ const EXACT: Record<MasterField, string[]> = {
   area: ["arealider", "area", "arearesponsable"],
   status: ["estado"],
   valid_from: ["vigencia", "fechadevigencia", "fecha", "vigentedesde"],
+  criticality: ["criticidad", "criticidad15", "criticidaddelproceso", "nivelcriticidad"],
+  classification: ["clasificacion", "clasificacionenelmapadeprocesos", "tipodeproceso", "clasificaciondelproceso"],
 };
 
 export function detectMasterColumns(headers: string[]): Record<string, MasterField> {
@@ -30,7 +32,31 @@ export function detectMasterColumns(headers: string[]): Record<string, MasterFie
 export type MasterRow = {
   line: number; code: string; name: string; typology: string;
   parent?: string; version?: string; owner?: string; area?: string; valid_from?: string;
+  criticality?: string; classification?: string;
 };
+
+const CRITICALITY_NAMES: Record<string, string> = { muybaja: "1", baja: "2", media: "3", alta: "4", muyalta: "5" };
+const CLASSIFICATIONS: Record<string, string> = {
+  estrategico: "estrategico", estrategicos: "estrategico", misional: "misional", misionales: "misional",
+  apoyo: "apoyo", deapoyo: "apoyo", evaluacion: "evaluacion", deevaluacion: "evaluacion", evaluacionycontrol: "evaluacion",
+  seguimiento: "evaluacion", control: "evaluacion",
+};
+
+/** «4», «4 - Alta», «Alta» → "4"; vacío → undefined; inválido → null. */
+export function parseCriticality(v: unknown): string | null | undefined {
+  const s = String(v ?? "").trim();
+  if (!s) return undefined;
+  const m = s.match(/^([1-5])(?:\D|$)/);
+  if (m) return m[1];
+  return CRITICALITY_NAMES[normalize(s)] ?? null;
+}
+
+/** «Estratégico», «Procesos misionales», «De apoyo» → clave; vacío → undefined; inválido → null. */
+export function parseClassification(v: unknown): string | null | undefined {
+  const s = normalize(String(v ?? "")).replace(/^procesos?/, "");
+  if (!s) return undefined;
+  return CLASSIFICATIONS[s] ?? null;
+}
 
 const clip = (v: unknown, n: number) => String(v ?? "").replace(/\s+/g, " ").trim().slice(0, n);
 
@@ -87,6 +113,12 @@ export function mapMasterRows(raw: Record<string, unknown>[], headerLine = 1): {
     if (clip(o.area, 160)) row.area = clip(o.area, 160);
     const d = parseDate(o.valid_from);
     if (d) row.valid_from = d;
+    const crit = parseCriticality(o.criticality);
+    if (crit === null) { errors.push(`Fila ${line}: la criticidad de ${code} debe ser de 1 a 5 (o Muy baja, Baja, Media, Alta, Muy alta).`); return; }
+    if (crit) row.criticality = crit;
+    const cls = parseClassification(o.classification);
+    if (cls === null) { errors.push(`Fila ${line}: la clasificación de ${code} debe ser Estratégico, Misional, Apoyo o Evaluación.`); return; }
+    if (cls) row.classification = cls;
     const prev = byCode.get(code);
     if (prev) {
       // Dos filas vigentes con el mismo código: queda la versión más alta

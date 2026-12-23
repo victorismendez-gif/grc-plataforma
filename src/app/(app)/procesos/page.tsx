@@ -152,6 +152,7 @@ export default async function ProcessesPage({ searchParams }: { searchParams: Pr
       {canWrite && ctx.can("documents.write") && (
         <section className="panel">
           <h2>Listado maestro</h2>
+          <p className="row" style={{ margin: "0 0 8px" }}><a className="btn ghost" href="/procesos/exportar">Descargar procesos actuales (Excel)</a></p>
           <MasterImport />
         </section>
       )}

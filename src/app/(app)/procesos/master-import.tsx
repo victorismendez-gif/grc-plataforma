@@ -54,7 +54,10 @@ export default function MasterImport() {
   return (
     <div className="stack" style={{ gap: 8 }}>
       <p className="small muted" style={{ margin: 0 }}>
-        Columnas: Código, Versión, Nombre, Tipología, Código documento padre, Responsable del documento, Área líder, Estado y Vigencia.
+        Columnas: Código, Versión, Nombre, Tipología, Código documento padre, Responsable del documento, Área líder, Estado y Vigencia;
+        para los procesos, además, <b>Criticidad</b> (1 a 5) y <b>Clasificación</b> (Estratégico, Misional, Apoyo o Evaluación), opcionales:
+        si están vacías no cambian lo que ya está en la plataforma. <a href="/procesos/exportar">Descarga los procesos actuales</a> para
+        completarlas y volver a cargarlas.
         Los macroprocesos, procesos y subprocesos quedan en Procesos; las políticas, manuales, formatos, anexos, diagramas y demás,
         en Documentos, cada uno bajo su padre. Solo se cargan los vigentes y, si un código se repite, su versión más alta.
         Los procesos que ya existen (por ejemplo, los de las causas de riesgo) se actualizan por código.
@@ -79,6 +82,7 @@ export default function MasterImport() {
             <b>{name}</b>: {result.procesos_nuevos} proceso(s) nuevos y {result.procesos_existentes} existentes;
             {" "}{result.documentos_nuevos} documento(s) nuevos y {result.documentos_existentes} existentes.
             {result.omitidos ? ` Se omiten ${result.omitidos} fila(s) obsoletas o sin estado.` : ""}
+            {result.con_criticidad || result.con_clasificacion ? ` Trae criticidad en ${result.con_criticidad} proceso(s) y clasificación en ${result.con_clasificacion}.` : ""}
             {result.sin_padre ? ` ${result.sin_padre} registro(s) tienen un padre que no está vigente.` : ""}
           </span>
           <button type="button" onClick={apply} disabled={pending}>Cargar</button>
